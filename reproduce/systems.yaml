@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The systems of Table 2 (one H200, vLLM 0.30.0 with the Uno changes), plus Uno-Half with bf16 weights and DFlash2-SF
+# of the appendix. bench.py reads `common` and `systems.<name>`. Each `serve` line is the same system as an
+# OpenAI-compatible server; the paper timed the offline engine (bench.py), not a server.
+#
+# A Uno system is one speculative config that names its checkpoint. The checkpoint's uno_config.json carries every
+# setting the drafter was served with, so no VLLM_UNO_* variable is needed.
+
+common:
+  target:
+    model: Qwen/Qwen3.8-27B
+    revision: 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+  engine:                        # vllm.LLM keyword arguments for every system; bench.py adds max_num_seqs = C
+    dtype: bfloat16
+    max_model_len: 8192
+    gpu_memory_utilization: 0.85
+    seed: 0
+    enable_prefix_caching: false
+    disable_log_stats: false
+  env:                           # set by bench.py before vLLM is imported
+    VLLM_USE_V2_MODEL_RUNNER: "1"
+  # Everything else is vLLM 0.30.0's default and was not set by the paper's harness:
+  #   attention backend FLASH_ATTN with FlashAttention 3 on the H200 (Uno's tree verification hooks into it);
+  #   torch.compile mode VLLM_COMPILE (Inductor); cudagraph_mode FULL_AND_PIECEWISE with vLLM's default capture
+  #   sizes for max_num_seqs = C and the system's K (a Uno engine captures one graph set per speculation-table entry);
+  #   chunked prefill with max_num_batched_tokens 8192; async_scheduling left unset.
+
+systems:
+  uno-half:
+    paper_name: Uno-Half (ours)
+    speculative_config:
+      method: uno
+      model: Celeris-AI/Qwen3.8-27B-Uno-Half-int4    # a Hugging Face repo or a local copy of it (layout merged-int4)
+      num_speculative_tokens: 16                       # the table's largest block; the table sets K per load
+    spec_table: "1-2:16/8,3-8:7/0,9-16:6/0,17-64:4/0"   # informational: running requests -> drafted tokens / sibling
+                                                       # leaves (the default, also in uno_config.json)
+    table2_K: {1: 16, 2: 16, 4: 7, 8: 7, 16: 6, 32: 4}  # informational: K at full load; 8 sibling leaves at C1-C2
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "uno", "model": "Celeris-AI/Qwen3.8-27B-Uno-Half-int4"}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  uno-full:
+    paper_name: Uno-Full (ours)
+    speculative_config:
+      method: uno
+      model: Celeris-AI/Qwen3.8-27B-Uno-Full         # a Hugging Face repo or a local copy of it (layout lora)
+      num_speculative_tokens: 16
+    spec_table: "1-2:16/8,3-8:7/0,9-16:6/0,17-64:4/0"
+    table2_K: {1: 16, 2: 16, 4: 7, 8: 7, 16: 6, 32: 4}
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "uno", "model": "Celeris-AI/Qwen3.8-27B-Uno-Full"}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  uno-half-bf16:                 # not a Table 2 row: Uno-Half with its merged weights in bf16
+    paper_name: Uno-Half, bf16 weights
+    speculative_config:
+      method: uno
+      model: Celeris-AI/Qwen3.8-27B-Uno-Half         # a Hugging Face repo or a local copy of it (layout merged-bf16)
+      num_speculative_tokens: 16
+    spec_table: "1-2:16/8,3-8:7/0,9-16:6/0,17-64:4/0"
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "uno", "model": "Celeris-AI/Qwen3.8-27B-Uno-Half"}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  dflash2:
+    paper_name: DFlash2 (released)
+    speculative_config:
+      method: dflash
+      model: z-lab/Qwen3.8-27B-DFlash2
+      revision: 50307d4c4cde6860d4eee73e2547cd786fe8e8a4
+      num_speculative_tokens: {1: 11, 2: 7, 4: 7, 8: 7, 16: 6, 32: 4}   # its best K per load
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "dflash", "model": "z-lab/Qwen3.8-27B-DFlash2",
+      "revision": "50307d4c4cde6860d4eee73e2547cd786fe8e8a4", "num_speculative_tokens": <K>}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  mtp:
+    paper_name: MTP head (released)
+    speculative_config:
+      method: mtp                                       # the verifier's own one-layer MTP head
+      num_speculative_tokens: {1: 5, 2: 5, 4: 4, 8: 4, 16: 3, 32: 3}
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "mtp", "num_speculative_tokens": <K>}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  ar:
+    paper_name: AR
+    serve: >-
+      vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>
+
+  dflash2-sf:                    # appendix only, not a Table 2 row: DFlash2 with our state-free verification
+    paper_name: DFlash2-SF
+    speculative_config:
+      method: dflash
+      model: z-lab/Qwen3.8-27B-DFlash2
+      revision: 50307d4c4cde6860d4eee73e2547cd786fe8e8a4
+      num_speculative_tokens: {1: 7, 2: 7, 4: 7, 8: 7, 16: 7, 32: 4}
+    env:                         # set by bench.py before vLLM is imported
+      VLLM_UNO_STATE_FREE_VERIFY: "1"
+    serve: >-
+      VLLM_UNO_STATE_FREE_VERIFY=1 vllm serve Qwen/Qwen3.8-27B --revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+      --speculative-config '{"method": "dflash", "model": "z-lab/Qwen3.8-27B-DFlash2",
+      "revision": "50307d4c4cde6860d4eee73e2547cd786fe8e8a4", "num_speculative_tokens": <K>}'
+      --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --max-num-seqs <C>

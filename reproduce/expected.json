@@ -1,0 +1,1091 @@
+{
+ "table": "Table 2: throughput of each system as served on one H200",
+ "unit": "tokens/s, full wall: sum of emitted tokens / sum of generate() wall time over the four 48-prompt folds of one thinking mode (prefill and final drain included)",
+ "cell": "mean over four passes (order seeds 1-4), one engine per pass; per_pass lists them in seed order",
+ "prompts": "S192 (s192.json), thinking on and off renderings",
+ "max_tokens": 256,
+ "eos": "honored",
+ "decoding": "greedy",
+ "admission": "continuous: all prompts of a fold submitted at once, max_num_seqs = C; at C=32 each fold is run twice over (two shuffled copies)",
+ "hardware": "1x NVIDIA H200 (141 GB); each system/session on one physical GPU (gpu = first 12 chars of its UUID)",
+ "sessions": {
+  "GPU-b2aa9d4b": "session 1, 19 Nov 2026: Uno-Half, DFlash2, DFlash2-SF and AR",
+  "GPU-af51be45": "session 2, 24 Nov 2026: Uno-Full at C1",
+  "GPU-39babd10": "session 3, 24 Nov 2026: Uno-Full and MTP at C2-C32",
+  "GPU-ed1f10d8": "session 4, 24 Nov 2026: MTP at C1"
+ },
+ "K_note": "K = drafted tokens per round at that load. Uno systems follow the speculation table 1-2:16/8,3-8:7/0,9-16:6/0,17-64:4/0 (block/sibling leaves by active requests); the table switches with the number of active requests inside a run, so K is the value at full load. DFlash2 and MTP use a fixed K per engine.",
+ "tolerance_note": "Spread of the four passes of one cell around their mean (same GPU, same session): at most 0.7% at C1, 1.3% at C2-C4, 2.4% at C8, 3.9% at C16 and 1.6% at C32. GPU-to-GPU offsets of up to 1.7% were seen between sessions (DFlash2 re-measured in session 3 against session 1). Compare ratios within one session rather than absolute values across GPUs.",
+ "thinking_on": {
+  "uno-full": {
+   "paper_name": "Uno-Full (ours)",
+   "cells": {
+    "1": {
+     "tok_s": 158.51,
+     "per_pass": [
+      158.472,
+      158.553,
+      158.555,
+      158.468
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 6.223,
+     "cap_share": 0.743,
+     "printed": 159,
+     "gpu": "GPU-af51be45"
+    },
+    "2": {
+     "tok_s": 294.2,
+     "per_pass": [
+      293.245,
+      292.393,
+      294.887,
+      296.258
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 6.232,
+     "cap_share": 0.745,
+     "printed": 294,
+     "gpu": "GPU-39babd10"
+    },
+    "4": {
+     "tok_s": 467.98,
+     "per_pass": [
+      466.092,
+      466.384,
+      471.787,
+      467.675
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.931,
+     "cap_share": 0.747,
+     "printed": 468,
+     "gpu": "GPU-39babd10"
+    },
+    "8": {
+     "tok_s": 796.42,
+     "per_pass": [
+      797.55,
+      791.61,
+      794.478,
+      802.044
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.94,
+     "cap_share": 0.741,
+     "printed": 796,
+     "gpu": "GPU-39babd10"
+    },
+    "16": {
+     "tok_s": 1207.53,
+     "per_pass": [
+      1202.79,
+      1197.981,
+      1205.903,
+      1223.442
+     ],
+     "K": 6,
+     "leaves": 0,
+     "tau": 4.701,
+     "cap_share": 0.741,
+     "printed": 1208,
+     "gpu": "GPU-39babd10"
+    },
+    "32": {
+     "tok_s": 1681.92,
+     "per_pass": [
+      1689.105,
+      1696.856,
+      1661.447,
+      1680.292
+     ],
+     "K": 4,
+     "leaves": 0,
+     "tau": 3.998,
+     "cap_share": 0.737,
+     "printed": 1682,
+     "gpu": "GPU-39babd10"
+    }
+   }
+  },
+  "uno-half": {
+   "paper_name": "Uno-Half (ours)",
+   "cells": {
+    "1": {
+     "tok_s": 235.84,
+     "per_pass": [
+      235.82,
+      235.773,
+      235.957,
+      235.808
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 5.451,
+     "cap_share": 0.74,
+     "printed": 236,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 396.43,
+     "per_pass": [
+      396.002,
+      395.185,
+      396.064,
+      398.459
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 5.453,
+     "cap_share": 0.745,
+     "printed": 396,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 637.69,
+     "per_pass": [
+      639.252,
+      630.377,
+      638.932,
+      642.202
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.375,
+     "cap_share": 0.747,
+     "printed": 638,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1054.23,
+     "per_pass": [
+      1054.953,
+      1042.62,
+      1048.421,
+      1070.928
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.374,
+     "cap_share": 0.74,
+     "printed": 1054,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1522.11,
+     "per_pass": [
+      1516.768,
+      1502.41,
+      1511.28,
+      1557.978
+     ],
+     "K": 6,
+     "leaves": 0,
+     "tau": 4.221,
+     "cap_share": 0.742,
+     "printed": 1522,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 2059.8,
+     "per_pass": [
+      2067.281,
+      2075.862,
+      2039.38,
+      2056.679
+     ],
+     "K": 4,
+     "leaves": 0,
+     "tau": 3.663,
+     "cap_share": 0.739,
+     "printed": 2060,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  },
+  "dflash2": {
+   "paper_name": "DFlash2 (released)",
+   "cells": {
+    "1": {
+     "tok_s": 215.25,
+     "per_pass": [
+      215.267,
+      214.889,
+      215.3,
+      215.55
+     ],
+     "K": 11,
+     "tau": 4.723,
+     "cap_share": 0.734,
+     "printed": 215,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 395.13,
+     "per_pass": [
+      394.471,
+      395.123,
+      396.002,
+      394.918
+     ],
+     "K": 7,
+     "tau": 4.397,
+     "cap_share": 0.738,
+     "printed": 395,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 683.0,
+     "per_pass": [
+      687.028,
+      674.932,
+      682.453,
+      687.598
+     ],
+     "K": 7,
+     "tau": 4.379,
+     "cap_share": 0.74,
+     "printed": 683,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1066.45,
+     "per_pass": [
+      1047.763,
+      1069.478,
+      1083.176,
+      1065.376
+     ],
+     "K": 7,
+     "tau": 4.371,
+     "cap_share": 0.747,
+     "printed": 1066,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1535.87,
+     "per_pass": [
+      1509.446,
+      1521.287,
+      1556.626,
+      1556.113
+     ],
+     "K": 6,
+     "tau": 4.157,
+     "cap_share": 0.738,
+     "printed": 1536,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 2154.51,
+     "per_pass": [
+      2172.557,
+      2153.644,
+      2129.387,
+      2162.443
+     ],
+     "K": 4,
+     "tau": 3.578,
+     "cap_share": 0.745,
+     "printed": 2155,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  },
+  "mtp": {
+   "paper_name": "MTP head (released)",
+   "cells": {
+    "1": {
+     "tok_s": 162.81,
+     "per_pass": [
+      162.791,
+      162.942,
+      162.826,
+      162.682
+     ],
+     "K": 5,
+     "tau": 3.607,
+     "cap_share": 0.745,
+     "printed": 163,
+     "gpu": "GPU-ed1f10d8"
+    },
+    "2": {
+     "tok_s": 310.33,
+     "per_pass": [
+      312.075,
+      308.954,
+      308.955,
+      311.335
+     ],
+     "K": 5,
+     "tau": 3.593,
+     "cap_share": 0.743,
+     "printed": 310,
+     "gpu": "GPU-39babd10"
+    },
+    "4": {
+     "tok_s": 547.15,
+     "per_pass": [
+      549.585,
+      542.577,
+      548.331,
+      548.123
+     ],
+     "K": 4,
+     "tau": 3.352,
+     "cap_share": 0.742,
+     "printed": 547,
+     "gpu": "GPU-39babd10"
+    },
+    "8": {
+     "tok_s": 903.07,
+     "per_pass": [
+      899.417,
+      897.49,
+      900.049,
+      915.327
+     ],
+     "K": 4,
+     "tau": 3.369,
+     "cap_share": 0.741,
+     "printed": 903,
+     "gpu": "GPU-39babd10"
+    },
+    "16": {
+     "tok_s": 1350.7,
+     "per_pass": [
+      1363.397,
+      1340.296,
+      1351.893,
+      1347.21
+     ],
+     "K": 3,
+     "tau": 2.992,
+     "cap_share": 0.737,
+     "printed": 1351,
+     "gpu": "GPU-39babd10"
+    },
+    "32": {
+     "tok_s": 2057.83,
+     "per_pass": [
+      2055.383,
+      2064.751,
+      2042.748,
+      2068.447
+     ],
+     "K": 3,
+     "tau": 3.006,
+     "cap_share": 0.745,
+     "printed": 2058,
+     "gpu": "GPU-39babd10"
+    }
+   }
+  },
+  "ar": {
+   "paper_name": "AR",
+   "cells": {
+    "1": {
+     "tok_s": 65.04,
+     "per_pass": [
+      64.976,
+      64.943,
+      65.08,
+      65.158
+     ],
+     "K": null,
+     "cap_share": 0.741,
+     "printed": 65,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 123.7,
+     "per_pass": [
+      123.48,
+      123.345,
+      123.906,
+      124.08
+     ],
+     "K": null,
+     "cap_share": 0.747,
+     "printed": 124,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 233.39,
+     "per_pass": [
+      231.968,
+      232.522,
+      234.732,
+      234.355
+     ],
+     "K": null,
+     "cap_share": 0.745,
+     "printed": 233,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 415.58,
+     "per_pass": [
+      412.094,
+      411.244,
+      416.82,
+      422.173
+     ],
+     "K": null,
+     "cap_share": 0.743,
+     "printed": 416,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 737.64,
+     "per_pass": [
+      736.894,
+      735.782,
+      739.96,
+      737.906
+     ],
+     "K": null,
+     "cap_share": 0.733,
+     "printed": 738,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 1267.73,
+     "per_pass": [
+      1267.206,
+      1269.523,
+      1268.735,
+      1265.452
+     ],
+     "K": null,
+     "cap_share": 0.734,
+     "printed": 1268,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  }
+ },
+ "thinking_off": {
+  "uno-full": {
+   "paper_name": "Uno-Full (ours)",
+   "cells": {
+    "1": {
+     "tok_s": 169.46,
+     "per_pass": [
+      169.681,
+      169.707,
+      168.961,
+      169.497
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 6.804,
+     "cap_share": 0.475,
+     "printed": 169,
+     "gpu": "GPU-af51be45"
+    },
+    "2": {
+     "tok_s": 311.81,
+     "per_pass": [
+      310.157,
+      311.098,
+      312.348,
+      313.636
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 6.792,
+     "cap_share": 0.478,
+     "printed": 312,
+     "gpu": "GPU-39babd10"
+    },
+    "4": {
+     "tok_s": 487.65,
+     "per_pass": [
+      483.785,
+      488.011,
+      487.913,
+      490.881
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 5.294,
+     "cap_share": 0.474,
+     "printed": 488,
+     "gpu": "GPU-39babd10"
+    },
+    "8": {
+     "tok_s": 801.37,
+     "per_pass": [
+      805.49,
+      799.891,
+      794.387,
+      805.723
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 5.279,
+     "cap_share": 0.477,
+     "printed": 801,
+     "gpu": "GPU-39babd10"
+    },
+    "16": {
+     "tok_s": 1158.82,
+     "per_pass": [
+      1144.386,
+      1165.752,
+      1155.538,
+      1169.623
+     ],
+     "K": 6,
+     "leaves": 0,
+     "tau": 4.994,
+     "cap_share": 0.475,
+     "printed": 1159,
+     "gpu": "GPU-39babd10"
+    },
+    "32": {
+     "tok_s": 1594.29,
+     "per_pass": [
+      1594.699,
+      1592.278,
+      1599.651,
+      1590.537
+     ],
+     "K": 4,
+     "leaves": 0,
+     "tau": 4.192,
+     "cap_share": 0.477,
+     "printed": 1594,
+     "gpu": "GPU-39babd10"
+    }
+   }
+  },
+  "uno-half": {
+   "paper_name": "Uno-Half (ours)",
+   "cells": {
+    "1": {
+     "tok_s": 249.24,
+     "per_pass": [
+      249.266,
+      249.097,
+      249.457,
+      249.161
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 5.875,
+     "cap_share": 0.479,
+     "printed": 249,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 416.29,
+     "per_pass": [
+      413.892,
+      416.775,
+      416.832,
+      417.645
+     ],
+     "K": 16,
+     "leaves": 8,
+     "tau": 5.872,
+     "cap_share": 0.484,
+     "printed": 416,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 658.68,
+     "per_pass": [
+      659.831,
+      657.579,
+      656.033,
+      661.282
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.685,
+     "cap_share": 0.478,
+     "printed": 659,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1056.52,
+     "per_pass": [
+      1045.869,
+      1063.079,
+      1054.9,
+      1062.242
+     ],
+     "K": 7,
+     "leaves": 0,
+     "tau": 4.727,
+     "cap_share": 0.473,
+     "printed": 1057,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1447.92,
+     "per_pass": [
+      1423.712,
+      1454.666,
+      1437.623,
+      1475.673
+     ],
+     "K": 6,
+     "leaves": 0,
+     "tau": 4.514,
+     "cap_share": 0.482,
+     "printed": 1448,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 1954.83,
+     "per_pass": [
+      1975.4,
+      1953.735,
+      1939.116,
+      1951.089
+     ],
+     "K": 4,
+     "leaves": 0,
+     "tau": 3.864,
+     "cap_share": 0.478,
+     "printed": 1955,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  },
+  "dflash2": {
+   "paper_name": "DFlash2 (released)",
+   "cells": {
+    "1": {
+     "tok_s": 246.7,
+     "per_pass": [
+      246.361,
+      246.464,
+      246.973,
+      246.985
+     ],
+     "K": 11,
+     "tau": 5.576,
+     "cap_share": 0.471,
+     "printed": 247,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 421.55,
+     "per_pass": [
+      421.597,
+      418.998,
+      421.353,
+      424.235
+     ],
+     "K": 7,
+     "tau": 4.924,
+     "cap_share": 0.478,
+     "printed": 422,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 714.91,
+     "per_pass": [
+      712.64,
+      708.12,
+      717.5,
+      721.372
+     ],
+     "K": 7,
+     "tau": 4.924,
+     "cap_share": 0.473,
+     "printed": 715,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1098.81,
+     "per_pass": [
+      1089.808,
+      1102.294,
+      1091.929,
+      1111.19
+     ],
+     "K": 7,
+     "tau": 4.927,
+     "cap_share": 0.474,
+     "printed": 1099,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1523.08,
+     "per_pass": [
+      1509.94,
+      1503.361,
+      1512.082,
+      1566.937
+     ],
+     "K": 6,
+     "tau": 4.63,
+     "cap_share": 0.471,
+     "printed": 1523,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 2051.79,
+     "per_pass": [
+      2066.323,
+      2048.646,
+      2041.894,
+      2050.309
+     ],
+     "K": 4,
+     "tau": 3.857,
+     "cap_share": 0.476,
+     "printed": 2052,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  },
+  "mtp": {
+   "paper_name": "MTP head (released)",
+   "cells": {
+    "1": {
+     "tok_s": 185.96,
+     "per_pass": [
+      185.889,
+      186.093,
+      186.017,
+      185.837
+     ],
+     "K": 5,
+     "tau": 4.225,
+     "cap_share": 0.484,
+     "printed": 186,
+     "gpu": "GPU-ed1f10d8"
+    },
+    "2": {
+     "tok_s": 351.55,
+     "per_pass": [
+      351.269,
+      352.438,
+      350.301,
+      352.211
+     ],
+     "K": 5,
+     "tau": 4.244,
+     "cap_share": 0.471,
+     "printed": 352,
+     "gpu": "GPU-39babd10"
+    },
+    "4": {
+     "tok_s": 594.36,
+     "per_pass": [
+      588.528,
+      591.92,
+      596.139,
+      600.84
+     ],
+     "K": 4,
+     "tau": 3.858,
+     "cap_share": 0.473,
+     "printed": 594,
+     "gpu": "GPU-39babd10"
+    },
+    "8": {
+     "tok_s": 961.89,
+     "per_pass": [
+      959.717,
+      962.674,
+      961.68,
+      963.498
+     ],
+     "K": 4,
+     "tau": 3.857,
+     "cap_share": 0.478,
+     "printed": 962,
+     "gpu": "GPU-39babd10"
+    },
+    "16": {
+     "tok_s": 1349.41,
+     "per_pass": [
+      1345.608,
+      1340.561,
+      1339.026,
+      1372.458
+     ],
+     "K": 3,
+     "tau": 3.35,
+     "cap_share": 0.475,
+     "printed": 1349,
+     "gpu": "GPU-39babd10"
+    },
+    "32": {
+     "tok_s": 1998.49,
+     "per_pass": [
+      2005.279,
+      2008.307,
+      1978.311,
+      2002.08
+     ],
+     "K": 3,
+     "tau": 3.345,
+     "cap_share": 0.479,
+     "printed": 1998,
+     "gpu": "GPU-39babd10"
+    }
+   }
+  },
+  "ar": {
+   "paper_name": "AR",
+   "cells": {
+    "1": {
+     "tok_s": 64.79,
+     "per_pass": [
+      64.738,
+      64.699,
+      64.838,
+      64.897
+     ],
+     "K": null,
+     "cap_share": 0.478,
+     "printed": 65,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 122.79,
+     "per_pass": [
+      122.975,
+      123.105,
+      122.484,
+      122.579
+     ],
+     "K": null,
+     "cap_share": 0.48,
+     "printed": 123,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 228.18,
+     "per_pass": [
+      227.124,
+      227.13,
+      228.778,
+      229.673
+     ],
+     "K": null,
+     "cap_share": 0.478,
+     "printed": 228,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 400.92,
+     "per_pass": [
+      406.623,
+      395.595,
+      401.196,
+      400.248
+     ],
+     "K": null,
+     "cap_share": 0.483,
+     "printed": 401,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 649.23,
+     "per_pass": [
+      650.108,
+      649.029,
+      643.457,
+      654.325
+     ],
+     "K": null,
+     "cap_share": 0.478,
+     "printed": 649,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 1124.02,
+     "per_pass": [
+      1112.214,
+      1141.907,
+      1128.817,
+      1113.148
+     ],
+     "K": null,
+     "cap_share": 0.482,
+     "printed": 1124,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  }
+ },
+ "appendix_only": {
+  "dflash2-sf": {
+   "paper_name": "DFlash2-SF (appendix only)",
+   "note": "DFlash2 with our state-free verification; not a Table 2 row (session 1, appendix ratios)",
+   "thinking_on": {
+    "1": {
+     "tok_s": 221.01,
+     "per_pass": [
+      219.573,
+      221.104,
+      222.14,
+      221.216
+     ],
+     "K": 7,
+     "tau": 4.358,
+     "cap_share": 0.746,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 402.42,
+     "per_pass": [
+      401.138,
+      402.892,
+      401.329,
+      404.31
+     ],
+     "K": 7,
+     "tau": 4.347,
+     "cap_share": 0.746,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 700.05,
+     "per_pass": [
+      696.922,
+      692.986,
+      706.294,
+      703.989
+     ],
+     "K": 7,
+     "tau": 4.361,
+     "cap_share": 0.738,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1113.19,
+     "per_pass": [
+      1113.632,
+      1112.292,
+      1111.685,
+      1115.164
+     ],
+     "K": 7,
+     "tau": 4.367,
+     "cap_share": 0.738,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1659.99,
+     "per_pass": [
+      1629.929,
+      1614.881,
+      1670.393,
+      1724.744
+     ],
+     "K": 7,
+     "tau": 4.363,
+     "cap_share": 0.74,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 2237.54,
+     "per_pass": [
+      2264.283,
+      2224.567,
+      2215.656,
+      2245.666
+     ],
+     "K": 4,
+     "tau": 3.583,
+     "cap_share": 0.745,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   },
+   "thinking_off": {
+    "1": {
+     "tok_s": 242.95,
+     "per_pass": [
+      244.242,
+      242.453,
+      242.707,
+      242.414
+     ],
+     "K": 7,
+     "tau": 4.928,
+     "cap_share": 0.477,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "2": {
+     "tok_s": 433.99,
+     "per_pass": [
+      429.298,
+      433.411,
+      437.549,
+      435.684
+     ],
+     "K": 7,
+     "tau": 4.926,
+     "cap_share": 0.473,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "4": {
+     "tok_s": 734.99,
+     "per_pass": [
+      725.563,
+      742.57,
+      735.223,
+      736.603
+     ],
+     "K": 7,
+     "tau": 4.929,
+     "cap_share": 0.477,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "8": {
+     "tok_s": 1128.76,
+     "per_pass": [
+      1113.59,
+      1156.292,
+      1111.996,
+      1133.154
+     ],
+     "K": 7,
+     "tau": 4.93,
+     "cap_share": 0.474,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "16": {
+     "tok_s": 1598.86,
+     "per_pass": [
+      1562.276,
+      1607.32,
+      1592.269,
+      1633.586
+     ],
+     "K": 7,
+     "tau": 4.92,
+     "cap_share": 0.478,
+     "gpu": "GPU-b2aa9d4b"
+    },
+    "32": {
+     "tok_s": 2107.2,
+     "per_pass": [
+      2116.106,
+      2099.338,
+      2089.656,
+      2123.681
+     ],
+     "K": 4,
+     "tau": 3.86,
+     "cap_share": 0.47,
+     "gpu": "GPU-b2aa9d4b"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,954 @@
+{
+ "name": "dev48",
+ "seed": 20261120,
+ "note": "The 48 development prompts on which the speculation settings were tuned (2 per benchmark, plus 4 drawn across the suite). Disjoint from S192. The rows are listed in file order.",
+ "file_pattern": "dev48_{mode}.jsonl",
+ "suite": {
+  "name": "shared token-acceptance prompt set v1",
+  "rows": 1055,
+  "prompts_jsonl_sha256": "3f5582a1696ade6e96cc351b91835d75d2d2b05f732cfc062ba0d208363c8f00",
+  "source_repo": "raviraju1113/speculators",
+  "source_commit": "40e894037a1ce48033103b0aaf9dbaf6e563b430",
+  "source_dir": "scripts/evaluate/mtp_server_eval/data"
+ },
+ "tokenizer": {
+  "repo": "Qwen/Qwen3.8-27B",
+  "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "transformers": "5.17.0"
+ },
+ "record_format": [
+  "row",
+  "bench",
+  "split",
+  "item_id",
+  "category",
+  "think",
+  "prompt_ids",
+  "response_ids"
+ ],
+ "ids_sha256_def": "sha256(json.dumps(prompt_ids, separators=(',', ':')).encode())",
+ "fold_files": {
+  "fold0_on": {
+   "rows": 48,
+   "sha256": "285e1e453bd41ae4efdef8acfd8e167df5bc75de373e0829af04f79b82f24b86"
+  },
+  "fold0_off": {
+   "rows": 48,
+   "sha256": "f5f8e45b0b8a243ac66d828a91ae60c0dd90c9d82479e1ed394675c2b702abc4"
+  }
+ },
+ "rows": [
+  {
+   "fold": 0,
+   "row": 14,
+   "uid": "aime/74",
+   "benchmark": "aime",
+   "category": "math",
+   "source": "AIME 2024",
+   "source_file": "aime.jsonl",
+   "source_id": "74",
+   "prompt_sha256": "26f18c8fd6273689b420fa38f5e92f26baae88055dc8e2a9bf04dd04c1a66787",
+   "on": {
+    "tokens": 146,
+    "ids_sha256": "49c2429ce6652ccee0dd552b1419eee3673bc4b24550f5a907a71ad7a60c4290"
+   },
+   "off": {
+    "tokens": 106,
+    "ids_sha256": "9ffd4ecfe762eedbb5cfef7496430a68ec4b993d82684b360c57188bae11a7ab"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 7,
+   "uid": "aime/67",
+   "benchmark": "aime",
+   "category": "math",
+   "source": "AIME 2024",
+   "source_file": "aime.jsonl",
+   "source_id": "67",
+   "prompt_sha256": "c510cd89899a5599320a4f398ea3c1723ba18889256e81e4e4f7c22ac78dcc81",
+   "on": {
+    "tokens": 112,
+    "ids_sha256": "441c427c8c3ccc841cdf8c13a8b3a9d68b5f57db9875e7a5fb79e162611183f1"
+   },
+   "off": {
+    "tokens": 72,
+    "ids_sha256": "ee96bf3522b73001d13ef351d231cb6b3aa430fa60d7ed6c8c959778b4dbb76e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 66,
+   "uid": "gpqa/172",
+   "benchmark": "gpqa",
+   "category": "science",
+   "source": "Idavidrein/gpqa (diamond)",
+   "source_file": "gpqa_diamond.jsonl",
+   "source_id": "172",
+   "prompt_sha256": "d2afd239af9c7fd7d4d951284f29f9ecf5f3cf4d7bcaabdd3acc55f9c40f63c0",
+   "on": {
+    "tokens": 302,
+    "ids_sha256": "c3cb5ea04cdd8ed37cdd41bb47ed235d73f149bf40f01f07bd1b061c05ee776b"
+   },
+   "off": {
+    "tokens": 262,
+    "ids_sha256": "0d9e7b67604cd581ee9516bc6adb42919f156444b970018943ed5225692ea46d"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 62,
+   "uid": "gpqa/1",
+   "benchmark": "gpqa",
+   "category": "science",
+   "source": "Idavidrein/gpqa (diamond)",
+   "source_file": "gpqa_diamond.jsonl",
+   "source_id": "1",
+   "prompt_sha256": "e0659515931b7f80e3f74bdd36a299958f6d2fa95b6ddb12084cb1cea23862ef",
+   "on": {
+    "tokens": 198,
+    "ids_sha256": "a8373d8d2a416b60bd40314dfbc674458fc81e25e4ebd940df95dd405c8fdd6d"
+   },
+   "off": {
+    "tokens": 158,
+    "ids_sha256": "247e0011c8452aa73b72bfb4eed6981b4d04ebee2ba67a91a47f88dead9ffa27"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 108,
+   "uid": "livecodebench/3347",
+   "benchmark": "livecodebench",
+   "category": "code",
+   "source": "livecodebench/code_generation_lite (release_v6)",
+   "source_file": "livecodebench.jsonl",
+   "source_id": "3347",
+   "prompt_sha256": "cad935d896c25ae263076dd2f2f0ea25ce4b1c9a0d926017bf8f6fd6cf975079",
+   "on": {
+    "tokens": 644,
+    "ids_sha256": "00aa8217aafee24caa8b62e8e05390b36f2950564f7924297ee94a8881e32eb9"
+   },
+   "off": {
+    "tokens": 604,
+    "ids_sha256": "637405ec3ca113f561f18770e4033ddb2b66434a68910092f0f5097ec2f2a032"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 119,
+   "uid": "livecodebench/3476",
+   "benchmark": "livecodebench",
+   "category": "code",
+   "source": "livecodebench/code_generation_lite (release_v6)",
+   "source_file": "livecodebench.jsonl",
+   "source_id": "3476",
+   "prompt_sha256": "73b84a65a491e361d9f06550198a5381feb15909913597cc7d409578a04ccada",
+   "on": {
+    "tokens": 267,
+    "ids_sha256": "74c35e9dcd5e4f1a2bd4c461fe2ef1ed17ad7e63c58c91656dcaae2e1d80eb22"
+   },
+   "off": {
+    "tokens": 227,
+    "ids_sha256": "53b37c5a640b279292ff733a56a0140d5c116653dff69a815fad3beb3426cdee"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 143,
+   "uid": "gsm8k/61",
+   "benchmark": "gsm8k",
+   "category": "math",
+   "source": "openai/gsm8k",
+   "source_file": "gsm8k.jsonl",
+   "source_id": "61",
+   "prompt_sha256": "f616e80b031b33965d06ed5d29cc5b35db5a6c8f6d51e90980e3c247e29026d2",
+   "on": {
+    "tokens": 130,
+    "ids_sha256": "67dfd9433235efeb855a1684b21dff183d34cd971638cbbeb2ceddd9887ff722"
+   },
+   "off": {
+    "tokens": 90,
+    "ids_sha256": "49600bf4cf2eb35556a760ffa0b9195236d1f8edd34ffe5555ee5872fce01a90"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 141,
+   "uid": "gsm8k/864",
+   "benchmark": "gsm8k",
+   "category": "math",
+   "source": "openai/gsm8k",
+   "source_file": "gsm8k.jsonl",
+   "source_id": "864",
+   "prompt_sha256": "088a542243c5f55d75cf04a2f233b1dcbd84a38f19197f528e6bffa00cdd2fd9",
+   "on": {
+    "tokens": 132,
+    "ids_sha256": "44e98c53c76e060066d634f87196d06616ce4c6d5339f6ad9ec6babbe05c9fd3"
+   },
+   "off": {
+    "tokens": 92,
+    "ids_sha256": "e85d510ed87ab02d54d773d7968e3d8b45fd1bd2c7498abe0f585140f6e4284b"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 226,
+   "uid": "humaneval/58",
+   "benchmark": "humaneval",
+   "category": "code",
+   "source": "openai/openai_humaneval",
+   "source_file": "humaneval.jsonl",
+   "source_id": "58",
+   "prompt_sha256": "5636088ed2294f340038af8f959a519d7173a70f43c4703f4b7b2d6b32f27a45",
+   "on": {
+    "tokens": 197,
+    "ids_sha256": "b65249e0579a384f9171f1c1604a75cafb5ba3fc702b1fb6f86a1ac556ce7403"
+   },
+   "off": {
+    "tokens": 157,
+    "ids_sha256": "a591270494c744bac1cff3d1b9272d3adc05860e5486658510d30ab788f7286b"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 215,
+   "uid": "humaneval/149",
+   "benchmark": "humaneval",
+   "category": "code",
+   "source": "openai/openai_humaneval",
+   "source_file": "humaneval.jsonl",
+   "source_id": "149",
+   "prompt_sha256": "bed077bd82f27c3b233b6f541bead3a857b54b7ad8bc99d3301260b7c9f0200e",
+   "on": {
+    "tokens": 268,
+    "ids_sha256": "d3d612f2450492caab4c5842398ec3d7a95a98bb2606c81e612ee48c4471870f"
+   },
+   "off": {
+    "tokens": 228,
+    "ids_sha256": "27d5cfd2f00e8997cb6b3401f4bdca9d9d1481a72ff2d49798f6e3597d425e1e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 264,
+   "uid": "mbpp/71",
+   "benchmark": "mbpp",
+   "category": "code",
+   "source": "google-research-datasets/mbpp",
+   "source_file": "mbpp.jsonl",
+   "source_id": "71",
+   "prompt_sha256": "a906b2430f79947e33851dd3b8799fcec740384e2f26bc233a3067c0b4381a2f",
+   "on": {
+    "tokens": 67,
+    "ids_sha256": "a2a566119579546cfd1e9d20b00985481a7fca83d45952bc9e12c31682a7302c"
+   },
+   "off": {
+    "tokens": 27,
+    "ids_sha256": "420abf4878cdbf7c8952c82a6f521938f036ae168801d2ba6ca1375c258c5511"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 258,
+   "uid": "mbpp/179",
+   "benchmark": "mbpp",
+   "category": "code",
+   "source": "google-research-datasets/mbpp",
+   "source_file": "mbpp.jsonl",
+   "source_id": "179",
+   "prompt_sha256": "24c5e8c35fab0f98f6c0e5203bd087db9631deabecbf2b19ef54bda574f85b1b",
+   "on": {
+    "tokens": 64,
+    "ids_sha256": "40193cf397ca45bb678367bf9f05687b075520be2a9cb9813c0784c047f14559"
+   },
+   "off": {
+    "tokens": 24,
+    "ids_sha256": "4d91fdeec2112d2382d8c997d320e3f8893997a3313209b3c289a7d224f3ab51"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 311,
+   "uid": "math500/229",
+   "benchmark": "math500",
+   "category": "math",
+   "source": "HuggingFaceH4/MATH-500",
+   "source_file": "math500.jsonl",
+   "source_id": "229",
+   "prompt_sha256": "05700edd59f5e07fc9ed0c09b33c7506b69fe37cdd898d9569aebb1de5753733",
+   "on": {
+    "tokens": 146,
+    "ids_sha256": "138183bcf9a077373fcabf58e70e454cb6c1446898d26e24bdb695b5fef4a6b1"
+   },
+   "off": {
+    "tokens": 106,
+    "ids_sha256": "77421189ce31b68af9cf8e0a5b4e828edd88259dd4f3c9afbb66be15729b21de"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 326,
+   "uid": "math500/172",
+   "benchmark": "math500",
+   "category": "math",
+   "source": "HuggingFaceH4/MATH-500",
+   "source_file": "math500.jsonl",
+   "source_id": "172",
+   "prompt_sha256": "e11d2772d5c5815f4a51fefabd64757f0f075ec718015a1e97ec7ea9226e9a6d",
+   "on": {
+    "tokens": 98,
+    "ids_sha256": "f65afb851029109dd5ea66808a70a55b143ca1124726d7ef3b66d27850550a1a"
+   },
+   "off": {
+    "tokens": 58,
+    "ids_sha256": "4c3106d86e44a3ec30cf0ff147e58db53438e4ce81cc15c46256a352f27ac18e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 364,
+   "uid": "mt-bench/21",
+   "benchmark": "mt-bench",
+   "category": "chat",
+   "source": "HuggingFaceH4/mt_bench_prompts (first turn)",
+   "source_file": "mt-bench.jsonl",
+   "source_id": "21",
+   "prompt_sha256": "b867a9e638ca31cbadad6e7a933ec12438cb9f7845a0091d8535e34345408d1e",
+   "on": {
+    "tokens": 88,
+    "ids_sha256": "e9f9552f444dc246cfa935ce7e2b32fcaf3b0725ccb9c7aba36b4143afe5da85"
+   },
+   "off": {
+    "tokens": 48,
+    "ids_sha256": "aac07fad1eed779a337bff13f88311248ca895ac95167f0d0391593b7ca0cc52"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 366,
+   "uid": "mt-bench/9",
+   "benchmark": "mt-bench",
+   "category": "chat",
+   "source": "HuggingFaceH4/mt_bench_prompts (first turn)",
+   "source_file": "mt-bench.jsonl",
+   "source_id": "9",
+   "prompt_sha256": "c7efbb034f245ac19156813827ff8e0ff175c444d41676a37682563ecb5383f3",
+   "on": {
+    "tokens": 148,
+    "ids_sha256": "7d4efc897b7735553377eb03fc17da7a76f12fb2baa17c1e8735e335b601c42a"
+   },
+   "off": {
+    "tokens": 108,
+    "ids_sha256": "e94262b802b72cb0254b734b618d1e269704370889f3240ad4ba4d5c1de3f79b"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 396,
+   "uid": "aime26/16",
+   "benchmark": "aime26",
+   "category": "math",
+   "source": "MathArena/aime_2026",
+   "source_file": "aime26.jsonl",
+   "source_id": "16",
+   "prompt_sha256": "599b2addcfc641ce83ecdd8fac29ae2a4c647507f5ae4cd57368d52bd11067c1",
+   "on": {
+    "tokens": 431,
+    "ids_sha256": "3dd04e9c1488f0fb7dc9f6c8e045de8a48af359d25a227ca74214bdb31183b1c"
+   },
+   "off": {
+    "tokens": 391,
+    "ids_sha256": "066ee9c0c47478ef5796e6e74e723be74192a66701d035032b19c84811ac9890"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 402,
+   "uid": "aime26/22",
+   "benchmark": "aime26",
+   "category": "math",
+   "source": "MathArena/aime_2026",
+   "source_file": "aime26.jsonl",
+   "source_id": "22",
+   "prompt_sha256": "ffdba919e8c325236a89cb8cf03f93d100c4840b73f42ab6fb2d1a15076cfd15",
+   "on": {
+    "tokens": 141,
+    "ids_sha256": "e49f9fb251d149a4451af85fa3c44e889327f4071a8256940377dc74564eec5c"
+   },
+   "off": {
+    "tokens": 101,
+    "ids_sha256": "0a5712ff9800e9aeb6800c8cfd646b22bdd257e48e18dafe45c9060841b2a370"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 414,
+   "uid": "bfcl/281",
+   "benchmark": "bfcl",
+   "category": "tool",
+   "source": "gorilla-llm/Berkeley-Function-Calling-Leaderboard (v3 AST)",
+   "source_file": "bfcl.jsonl",
+   "source_id": "281",
+   "prompt_sha256": "53c1a65ccbb58970893f0748eb5992eaccb7be5700c86b9001d6918075eafb9d",
+   "on": {
+    "tokens": 398,
+    "ids_sha256": "584a27b14f36368c47c30b4eb743522d90697ffa7681557214f51d74bf5414c6"
+   },
+   "off": {
+    "tokens": 358,
+    "ids_sha256": "0a85c50930a96651e77acdb7ffb3b394240d7ebe1dd75e073825c202ae3e32db"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 430,
+   "uid": "bfcl/223",
+   "benchmark": "bfcl",
+   "category": "tool",
+   "source": "gorilla-llm/Berkeley-Function-Calling-Leaderboard (v3 AST)",
+   "source_file": "bfcl.jsonl",
+   "source_id": "223",
+   "prompt_sha256": "ec22f623ac541cd21329abdf5d7ec853fe0620238a034337ded111e97e4735ae",
+   "on": {
+    "tokens": 408,
+    "ids_sha256": "394f58ae37342a9ff6e7bb7ce39acfecb7055fdd1147adb6f96285a2d7ed79dc"
+   },
+   "off": {
+    "tokens": 368,
+    "ids_sha256": "38bff2e8668c52ecca5a90a1ad743bae6a43b0ee45a66819d8928894fb809b6c"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 488,
+   "uid": "swe-bench-pro/603",
+   "benchmark": "swe-bench-pro",
+   "category": "tool",
+   "source": "ScaleAI/SWE-bench_Pro",
+   "source_file": "swe-bench-pro.jsonl",
+   "source_id": "603",
+   "prompt_sha256": "25ccc8657f13b68ce8a11f35651c42c68c18a57750bee2234cd157e5e7ded384",
+   "on": {
+    "tokens": 646,
+    "ids_sha256": "b0c6c911528b0da2ba70826cc90274930ff77e62540df7f8a55daa07533f66fc"
+   },
+   "off": {
+    "tokens": 606,
+    "ids_sha256": "e61e42828329213cb0e898af74baa91cb4a1e7b4924404b9977ee8e28150dac6"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 496,
+   "uid": "swe-bench-pro/344",
+   "benchmark": "swe-bench-pro",
+   "category": "tool",
+   "source": "ScaleAI/SWE-bench_Pro",
+   "source_file": "swe-bench-pro.jsonl",
+   "source_id": "344",
+   "prompt_sha256": "30625001202c4ce02c88a55aff98a52719c68c21e9f5540259cbc0a471df4f96",
+   "on": {
+    "tokens": 1231,
+    "ids_sha256": "b17ab3fe2cf38967b51f18b9ca90ea8bef07b37c87af8f76e331c7e278f55e26"
+   },
+   "off": {
+    "tokens": 1191,
+    "ids_sha256": "fba29f3544d87c1b03a7796b633610375b84e8432627959aeea19683014c30a4"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 532,
+   "uid": "speed-coding/34",
+   "benchmark": "speed-coding",
+   "category": "code",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-coding.jsonl",
+   "source_id": "34",
+   "prompt_sha256": "b0d00557d9f81c204cceb2fc32aeccf287359cce635d557f6e742cccec469431",
+   "on": {
+    "tokens": 75,
+    "ids_sha256": "6bd89ab1c062a1c0762b3cf291ad162a92573f4819d4b97b6d0ed269e87fa65b"
+   },
+   "off": {
+    "tokens": 35,
+    "ids_sha256": "ec368f41caefa4e281ec3d78702789cba8bda8be9129c8b43d4d871b378be8a4"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 535,
+   "uid": "speed-coding/75",
+   "benchmark": "speed-coding",
+   "category": "code",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-coding.jsonl",
+   "source_id": "75",
+   "prompt_sha256": "5edb65aa7765e1d5b031b8e7a081ed1c30726f9892df945efa91ce80c8afa8d8",
+   "on": {
+    "tokens": 181,
+    "ids_sha256": "a67c2e668d5d279e0bd3500b965df05eac4f9f3747af81e5130ade5a112adfc6"
+   },
+   "off": {
+    "tokens": 141,
+    "ids_sha256": "da212bf17f0d694f8e8821540586379953216d6adda4c0084072cc0c583ed97e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 599,
+   "uid": "speed-multilingual/6",
+   "benchmark": "speed-multilingual",
+   "category": "multilingual",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-multilingual.jsonl",
+   "source_id": "6",
+   "prompt_sha256": "ed6075c95497a521d29fdd24e761fc42c20b16cd972458d8f4a9c6c05001e94f",
+   "on": {
+    "tokens": 203,
+    "ids_sha256": "8f96d4472c589f4759329260e85c3099b6073d58a0ab0bbbeb5d8b0d78cae370"
+   },
+   "off": {
+    "tokens": 163,
+    "ids_sha256": "f5cd22ee21f3bdd041a103bfdf62bd3b3c2be6ea34c264b2f4a55a9a1565c2f4"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 588,
+   "uid": "speed-multilingual/51",
+   "benchmark": "speed-multilingual",
+   "category": "multilingual",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-multilingual.jsonl",
+   "source_id": "51",
+   "prompt_sha256": "777cc3d85e8a18bb4d30067729d2b9c73eb03c9b2a12d1eb1a5b0d4d9b568c9a",
+   "on": {
+    "tokens": 98,
+    "ids_sha256": "e003883630a93d6e816623ef14d5a15b08537473c8431bb36a2165bae1f0e719"
+   },
+   "off": {
+    "tokens": 58,
+    "ids_sha256": "9e9f386edc9f137d91b2f97f20c43ba3e982f7e0e4fe4a9d621c2cfbe337df6e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 629,
+   "uid": "speed-rag/45",
+   "benchmark": "speed-rag",
+   "category": "rag",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-rag.jsonl",
+   "source_id": "45",
+   "prompt_sha256": "26e481674e081f3338bda509885a7e7df2842c9739d21c8e108838d8c9b06f38",
+   "on": {
+    "tokens": 751,
+    "ids_sha256": "2bdfd76c107882f6636f49da8d0296fbfe28f1a379b0f887658db0a4f2ee8185"
+   },
+   "off": {
+    "tokens": 711,
+    "ids_sha256": "80f0a3c0033f85b64faf393eafc046a222c62b7e23dc8234184e61e62ecce68e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 636,
+   "uid": "speed-rag/37",
+   "benchmark": "speed-rag",
+   "category": "rag",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-rag.jsonl",
+   "source_id": "37",
+   "prompt_sha256": "695df295c625ae9cdd50fad7864291056ae9935ce5657c8dd67b1f89fb361db7",
+   "on": {
+    "tokens": 745,
+    "ids_sha256": "2c12da0cb8bf492c71f8c3946ffa38caf6af7f18161858cea90f49d72b12564f"
+   },
+   "off": {
+    "tokens": 705,
+    "ids_sha256": "f7e33305f33ad1696f3fee5b0c77015eb86f9406512eb419fc914baeebe816aa"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 704,
+   "uid": "speed-qa/36",
+   "benchmark": "speed-qa",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-qa.jsonl",
+   "source_id": "36",
+   "prompt_sha256": "31a646b670b374d35a204e43d4a59cdd89c8a271cbd02a83a1b55189ea3ea259",
+   "on": {
+    "tokens": 61,
+    "ids_sha256": "f6434959d96585ab795d20808c42b71b6a4bc514c4a39857ce9b396b7cb72eb4"
+   },
+   "off": {
+    "tokens": 21,
+    "ids_sha256": "57b7ace904d5c30f57e2c5279b7b11441150c133d3d6dae074ccb4b0f87d3e7a"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 676,
+   "uid": "speed-qa/68",
+   "benchmark": "speed-qa",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-qa.jsonl",
+   "source_id": "68",
+   "prompt_sha256": "3e0f9fba4ac04fdf7850dce822f392601514843d0424ff1fe9a9ba64cb25f5c1",
+   "on": {
+    "tokens": 66,
+    "ids_sha256": "ba7413dd0acda763d514965c14c763106f08892872285e017982230fcda62990"
+   },
+   "off": {
+    "tokens": 26,
+    "ids_sha256": "e1fffbd6372823f985f2036af86de0c246fd6fb6bb3c319e27fe8097b6fd5a6e"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 713,
+   "uid": "speed-writing/31",
+   "benchmark": "speed-writing",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-writing.jsonl",
+   "source_id": "31",
+   "prompt_sha256": "bb33be11ac51e148c6e000a6ae5138611e096df856e4fb2ca24073badba942c7",
+   "on": {
+    "tokens": 1317,
+    "ids_sha256": "dcb7043149920aeb85db4551e1961e71e118cc8b2e67430a2b9695fc39f78f82"
+   },
+   "off": {
+    "tokens": 1277,
+    "ids_sha256": "9c63edecb0b4f251a4fa763515b474e0d48cf9c89743bd856af8fe0da417f746"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 721,
+   "uid": "speed-writing/78",
+   "benchmark": "speed-writing",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-writing.jsonl",
+   "source_id": "78",
+   "prompt_sha256": "e2c9bc232793784abc68847b2762566cf59dee14b792940e0284435329611e6b",
+   "on": {
+    "tokens": 648,
+    "ids_sha256": "c77e9b2211816012db2b3fd6027bd9c28aab2208475ead5b3fa13f2e4ee4ca06"
+   },
+   "off": {
+    "tokens": 608,
+    "ids_sha256": "ecafca19e994110e148b5fee8373252cdce716887ce1845ad0678abf3999f477"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 773,
+   "uid": "HumanEval/7",
+   "benchmark": "HumanEval",
+   "category": "code",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "HumanEval.jsonl",
+   "source_id": "7",
+   "prompt_sha256": "5eecb2c6bb2b4fcd70989d66291a7c4c02d3afbf31591ad684e926a1e60ee969",
+   "on": {
+    "tokens": 144,
+    "ids_sha256": "113dcd568a4e49c1de16b2c0a225a92db389185043ec37836e44e68c544fe356"
+   },
+   "off": {
+    "tokens": 104,
+    "ids_sha256": "c1e58253d2f414ab9cfee46a3bb182e8878b5632aaa3066105e568eb908146f8"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 804,
+   "uid": "HumanEval/5",
+   "benchmark": "HumanEval",
+   "category": "code",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "HumanEval.jsonl",
+   "source_id": "5",
+   "prompt_sha256": "388474ac71e5b893802f5971102df2e4ea82ddf2f916a4a55361c19370f54012",
+   "on": {
+    "tokens": 144,
+    "ids_sha256": "5a85ae3a3aa56428f264b59bd0ef563714ff5fe1e4192186fda00e3f00300870"
+   },
+   "off": {
+    "tokens": 104,
+    "ids_sha256": "031706dd5c6528f4047f59f07ba2faa7d0fab5288656f12a55946fd8c998823f"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 814,
+   "uid": "math_reasoning/28",
+   "benchmark": "math_reasoning",
+   "category": "math",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "math_reasoning.jsonl",
+   "source_id": "28",
+   "prompt_sha256": "7414da56784755b28b40eed6333766059780ef9ec3957ec25d806d51b7762ffa",
+   "on": {
+    "tokens": 116,
+    "ids_sha256": "819fa132f35b23f0eb1db8c9213847e7f6addc124b2e06dc455d6157ee83503d"
+   },
+   "off": {
+    "tokens": 76,
+    "ids_sha256": "55c4a6a4676414015f857496181c3dec79ad3674d9f5f080ee134fd4c1fe7c70"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 848,
+   "uid": "math_reasoning/60",
+   "benchmark": "math_reasoning",
+   "category": "math",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "math_reasoning.jsonl",
+   "source_id": "60",
+   "prompt_sha256": "5d7c49cf532f48c669561814e8bac85696fb5831522396e8ae4488906f69408a",
+   "on": {
+    "tokens": 116,
+    "ids_sha256": "0b4e93c9fde70ccd4f1ad79d6711ea63d1a73a97259a416ed5867b31f82a378d"
+   },
+   "off": {
+    "tokens": 76,
+    "ids_sha256": "85d9c5b54feb863a135e706c29fc51a0cce46c5be0dcd39736f8d925a8ba9dfd"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 899,
+   "uid": "rag/24",
+   "benchmark": "rag",
+   "category": "rag",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "rag.jsonl",
+   "source_id": "24",
+   "prompt_sha256": "7526e2d690ee8047bd146223e4dc0c6ab6e713ca7869207e048aeafa5e0e89ea",
+   "on": {
+    "tokens": 783,
+    "ids_sha256": "8cc8ef739ae8d6c41c714e3e218f95457eaba5d4b54a95a28ac2b44988107024"
+   },
+   "off": {
+    "tokens": 743,
+    "ids_sha256": "09017f62feb091d169cdc5e09a2314514e504815a894c0330a9c64f0b3337517"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 886,
+   "uid": "rag/37",
+   "benchmark": "rag",
+   "category": "rag",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "rag.jsonl",
+   "source_id": "37",
+   "prompt_sha256": "5d1eb30cf452dfeb80a65c125053dddcdff3230452017a3298f7ce9ba8faa444",
+   "on": {
+    "tokens": 786,
+    "ids_sha256": "e52e3f8f122fbbb2a3142e04f1a5121fc7244685b03ad0f25015fecf2ca72b05"
+   },
+   "off": {
+    "tokens": 746,
+    "ids_sha256": "080ae601f3d8eda73b1b284d64f96ad4332f1aa241244defbfd594250b023633"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 927,
+   "uid": "summarization/34",
+   "benchmark": "summarization",
+   "category": "rag",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "summarization.jsonl",
+   "source_id": "34",
+   "prompt_sha256": "a9340d359322d02bda29d2a08e64a6b17b951783e927d0e8f2a1b15707a1aa44",
+   "on": {
+    "tokens": 273,
+    "ids_sha256": "7dee99dce36938dd4e31ce6077df2f67710aaec1c20b46395e1d1f15c794054e"
+   },
+   "off": {
+    "tokens": 233,
+    "ids_sha256": "ea34a97b0916f1fdaa7b6d9d495c0173fd7fd21da31700358448e5fbf8f176e6"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 921,
+   "uid": "summarization/68",
+   "benchmark": "summarization",
+   "category": "rag",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "summarization.jsonl",
+   "source_id": "68",
+   "prompt_sha256": "98cc3a2edfff4002dda16e40bc83fc6326d172b488d9eb22c7ad58838868702f",
+   "on": {
+    "tokens": 588,
+    "ids_sha256": "3bcf15e5943a6d800bc846f9715c3adf487e167183be905cd796994cc4a3816f"
+   },
+   "off": {
+    "tokens": 548,
+    "ids_sha256": "48f8a8b37558f60f13e52f2832dd0121bca58f6587926df96cb459a21127ebb4"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 991,
+   "uid": "tool_call/168",
+   "benchmark": "tool_call",
+   "category": "tool",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "tool_call.jsonl",
+   "source_id": "168",
+   "prompt_sha256": "eb82a976875145711d266b782f72f63a5afc81f4f7add37ddb5b70a9bd785c55",
+   "on": {
+    "tokens": 177,
+    "ids_sha256": "ce4178dcad9d6fb154a324fb4c4a1515cf6622e7cfde9c0e6977ef0be94fbc25"
+   },
+   "off": {
+    "tokens": 137,
+    "ids_sha256": "2a395e3d2d7c54c20d0533e100de722d46ef15571e92de570bd425ae459d5aee"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 993,
+   "uid": "tool_call/181",
+   "benchmark": "tool_call",
+   "category": "tool",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "tool_call.jsonl",
+   "source_id": "181",
+   "prompt_sha256": "ab1cd158f83afad6f2832e3f2195831b0575483e4dd3af20cad330f5e2f7dd01",
+   "on": {
+    "tokens": 323,
+    "ids_sha256": "abfc1eb5f47c66330a3a86fbcbb1ec26fa488dbed0b5dad0d63bae84c519d068"
+   },
+   "off": {
+    "tokens": 283,
+    "ids_sha256": "f852ebea23009afcd349bd66f5be89f24b63e769aac2268424004896f2ecb835"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 1047,
+   "uid": "translation/40",
+   "benchmark": "translation",
+   "category": "multilingual",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "translation.jsonl",
+   "source_id": "40",
+   "prompt_sha256": "b0d4a924c89bcaafc579b0948f871d799da6e3c1c92690a272fca5a576ad0cc1",
+   "on": {
+    "tokens": 81,
+    "ids_sha256": "45fd0000fc620034303474872bbaea8c882e5e87d6a1bfc38248cfae6db06885"
+   },
+   "off": {
+    "tokens": 41,
+    "ids_sha256": "5bb55fc15dd215c7458fa278eaf1a11dede518ab6b4de1b92dba14555b12dd85"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 1013,
+   "uid": "translation/11",
+   "benchmark": "translation",
+   "category": "multilingual",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "translation.jsonl",
+   "source_id": "11",
+   "prompt_sha256": "7f347584b3236d66e47c9ea9a0eb19738e6395cf06c3bd5f364d601d95b205d5",
+   "on": {
+    "tokens": 71,
+    "ids_sha256": "0aba4a095813cc51454884c2d669845db9aa40da39e1a5ce7776b6bdd9b9c2f3"
+   },
+   "off": {
+    "tokens": 31,
+    "ids_sha256": "3336ccb767bbca882702e556ec280f4cc004c68b3526e8aaf7576a0cc15c16f9"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 665,
+   "uid": "speed-qa/17",
+   "benchmark": "speed-qa",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-qa.jsonl",
+   "source_id": "17",
+   "prompt_sha256": "1e4d511937b07f53b6de7eaa8b11f0c5a62b2ae81131cd2fa6fec5166bbac6d0",
+   "on": {
+    "tokens": 63,
+    "ids_sha256": "b1546ae9e517af3b04306d3691883925b9416abe77ab95745e280983f9466522"
+   },
+   "off": {
+    "tokens": 23,
+    "ids_sha256": "52d7085a423f1b14d34323262b8ddc69507796bab6123bc01d42a214eeb644ba"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 701,
+   "uid": "speed-qa/24",
+   "benchmark": "speed-qa",
+   "category": "chat",
+   "source": "nvidia/SPEED-Bench (qualitative)",
+   "source_file": "speed-qa.jsonl",
+   "source_id": "24",
+   "prompt_sha256": "da132fb1c70f166f7f95a9af7456124c540026820018ce21d4bfd4aa54242051",
+   "on": {
+    "tokens": 67,
+    "ids_sha256": "251a3bab3de4c8b7b6b44fb4d4d692985dff2d8f1cea434077ac8079fd2bc57f"
+   },
+   "off": {
+    "tokens": 27,
+    "ids_sha256": "6cc034682f4ccff6410f9cd9546d6bc560efb214180b421477bf6fefb7516e38"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 255,
+   "uid": "mbpp/50",
+   "benchmark": "mbpp",
+   "category": "code",
+   "source": "google-research-datasets/mbpp",
+   "source_file": "mbpp.jsonl",
+   "source_id": "50",
+   "prompt_sha256": "b18a0f50abe42a5968f026c229be74a92c32ecace3b59d2d60989ea0201fa885",
+   "on": {
+    "tokens": 66,
+    "ids_sha256": "a02c9ee3a8963318f2fdb692d81ccb8e643742c95710583b8d484e4b9c65c5e6"
+   },
+   "off": {
+    "tokens": 26,
+    "ids_sha256": "13a472bcb091ce1362cac65f53812a7e7567be05500ca0c7bed6fb8d05b92bcf"
+   }
+  },
+  {
+   "fold": 0,
+   "row": 918,
+   "uid": "summarization/27",
+   "benchmark": "summarization",
+   "category": "rag",
+   "source": "RedHatAI/speculator_benchmarks",
+   "source_file": "summarization.jsonl",
+   "source_id": "27",
+   "prompt_sha256": "1e46fe3d2abb211cbe4cd88fd8e1962d359fffe2e7242028d043b157d5fa6595",
+   "on": {
+    "tokens": 300,
+    "ids_sha256": "4689a0ff674a6423058c80759054130f0de07bc69482f5d1fe954238b98d7c0f"
+   },
+   "off": {
+    "tokens": 260,
+    "ids_sha256": "e62698f3a0a297ade02a89e6a48cf20db9d3bd1e731620ecc86a43cf7b1801f1"
+   }
+  }
+ ]
+}
