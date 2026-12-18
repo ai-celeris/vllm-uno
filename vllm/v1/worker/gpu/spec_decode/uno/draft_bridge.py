@@ -220,10 +220,10 @@ class DraftBridge(nn.Module):
 
     def describe(self) -> str:
         i = self.info
+        lam = f"lambda {i['lam']}, " if i.get("lam") is not None else ""
         return (
             f"layers {self.lo}-{self.exit - 1} -> layer {self.exit} by h + h @ W + c "
-            f"({i.get('variant')}, "
-            f"lambda {i.get('lam')}, {self.weight.numel()} new elements, file "
+            f"({lam}{self.weight.numel()} new elements, file "
             f"{i.get('path')} sha256 "
             f"{str(i.get('sha256'))[:12]})"
         )

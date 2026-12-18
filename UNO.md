@@ -98,7 +98,7 @@ python tools/build_uno_kernels.py
   The environment took 6.8 GB and the checkout 1.3 GB.
   uv's cache added 0.3 GB, since it shares the environment's files through hard links.
 - The first engine start compiles and tunes kernels (Inductor, Triton, FlashInfer) into their caches.
-  It took 3.5 minutes from launch to the first request with Uno-Half, and later starts are faster.
+  It took 3.5 to 5 minutes from launch to the first request with Uno-Half, and later starts are faster.
 
 ## Build the Uno kernels
 
