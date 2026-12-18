@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the Uno speculation table's verify graphs.
 import gc
 import itertools
 from collections import defaultdict
@@ -568,6 +569,18 @@ class ModelCudaGraphManager(CudaGraphManager):
         varlen_decode: bool = False,
         ubatch_runner: "UBatchRunner | None" = None,
     ):
+        # Uno with a speculation table: the FULL verify graphs per (K, L) shape
+        # (spec_decode/uno/spec_table.py). Set before _init_candidates runs.
+        self.uno_spec_table = None
+        if (
+            vllm_config.speculative_config is not None
+            and vllm_config.speculative_config.method == "uno"
+        ):
+            from vllm.v1.worker.gpu.spec_decode.uno import spec_table
+
+            self.uno_spec_table = spec_table.for_target_graphs(
+                vllm_config, decode_query_len
+            )
         super().__init__(
             vllm_config,
             device,
@@ -744,7 +757,54 @@ class ModelCudaGraphManager(CudaGraphManager):
 
             return forward_fn
 
-        super().capture(create_forward_fn, progress_bar_desc)
+        if self.uno_spec_table is None:
+            super().capture(create_forward_fn, progress_bar_desc)
+            return
+        try:
+            super().capture(
+                self.uno_spec_table.verify_capture_fn(create_forward_fn),
+                progress_bar_desc,
+            )
+        finally:
+            self.uno_spec_table.after_verify_capture()
+
+    def _init_candidates(self) -> None:
+        super()._init_candidates()
+        if self.uno_spec_table is not None:
+            self.uno_spec_table.build_verify_graphs(self)
+
+    def dispatch(
+        self,
+        num_reqs: int,
+        num_tokens: int,
+        uniform_token_count: int | None,
+        num_active_loras: int,
+        max_query_len: int | None = None,
+        num_ubatches: int = 1,
+    ) -> BatchExecutionDescriptor:
+        if (
+            self.uno_spec_table is not None
+            and uniform_token_count is not None
+            and num_active_loras == 0
+        ):
+            desc = self.uno_spec_table.dispatch_verify(
+                super().dispatch,
+                num_reqs,
+                num_tokens,
+                uniform_token_count,
+                max_query_len,
+                num_ubatches,
+            )
+            if desc is not None:
+                return desc
+        return super().dispatch(
+            num_reqs,
+            num_tokens,
+            uniform_token_count,
+            num_active_loras,
+            max_query_len,
+            num_ubatches,
+        )
 
     def run_fullgraph(
         self, desc: BatchExecutionDescriptor

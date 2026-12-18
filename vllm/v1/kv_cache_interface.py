@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add a rule for 1 + K wide Uno GDN block tables.
 
 from __future__ import annotations
 
@@ -1054,7 +1055,22 @@ class MambaSpec(KVCacheSpec):
             # remove_skipped_blocks), so the row length must cover max_len
             # rather than max_memory_usage_bytes.
             return cdiv(max_len, self.block_size) + self.num_speculative_blocks
-        return cdiv(self.max_memory_usage_bytes(vllm_config), self.page_size_bytes)
+        num_blocks = cdiv(
+            self.max_memory_usage_bytes(vllm_config), self.page_size_bytes
+        )
+        spec_config = vllm_config.speculative_config
+        if (
+            spec_config is not None
+            and spec_config.method == "uno"
+            and self.num_speculative_blocks == 1
+            and vllm_config.num_speculative_tokens > 1
+            and vllm_config.cache_config.mamba_cache_mode == "none"
+        ):
+            # Uno holds 2 GDN state pages per request (spec_decode/uno/tree_verify.py)
+            # in a 1 + K wide block table, so the GDN metadata builders and the
+            # graph shapes stay those of 1 + K pages; columns 2..K hold block 0.
+            num_blocks = max(num_blocks, 1 + vllm_config.num_speculative_tokens)
+        return num_blocks
 
     def is_uniform_with_collection(
         self, kv_cache_specs: dict[str, KVCacheSpec]

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add Uno draft GDN kernels and state-free verify.
 """Inference-only Qwen3-Next/Qwen3.5 model."""
 
 import os
@@ -381,6 +382,14 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
             self.num_spec,
         )
 
+    def get_kv_cache_spec(self, vllm_config: VllmConfig):
+        spec = super().get_kv_cache_spec(vllm_config)
+        if self.uno_verify is not None:
+            # Uno: two state pages per request, the committed one and the
+            # draft's scratch.
+            spec = self.uno_verify.state_pages_spec(spec, vllm_config)
+        return spec
+
     def __init__(
         self,
         config: Qwen3NextConfig,
@@ -526,6 +535,28 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
 
         self.enable_fused_gdn_decode = self.gdn_decode_kernel == "cuda"
         logger.info_once("GDN decode kernel: %s", self.gdn_decode_kernel)
+
+        # Uno speculative decoding: the Uno draft runs these layers too, with its
+        # own kernels and up to 17 tokens per request on the fused spec-decode
+        # path (spec_decode/uno/gdn_draft.py). Every other method keeps vLLM's path.
+        # The target's spec-decode steps are the Uno verify's
+        # (spec_decode/uno/tree_verify.py): they write no per-token state, so a
+        # request holds two state pages instead of 1 + K.
+        self.uno_draft = None
+        self.uno_verify = None
+        # The other speculative methods may verify state-free too, an option that
+        # hooks the target's layers once the model is loaded
+        # (spec_decode/uno/state_free_verify.py).
+        self.state_free_verify = None
+        self.max_fused_mtp_tokens = MAX_FUSED_GDN_MTP_TOKENS
+        spec_config = vllm_config.speculative_config
+        if spec_config is not None and spec_config.method == "uno":
+            from vllm.v1.worker.gpu.spec_decode.uno import gdn_draft, tree_verify
+
+            gdn_draft.load_kernels(vllm_config)
+            self.uno_draft = gdn_draft
+            self.uno_verify = tree_verify
+            self.max_fused_mtp_tokens = gdn_draft.MAX_DRAFT_TOKENS
 
         compilation_config = get_current_vllm_config().compilation_config
         if prefix in compilation_config.static_forward_context:
@@ -918,7 +949,14 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
             and self.norm.weight.dtype in (torch.bfloat16, torch.float32)
         )
         if use_fused_gdn_decode:
-            core_attn_out = torch.zeros(
+            # The Uno draft kernel writes every row, so its output needs no zero fill.
+            alloc = (
+                torch.empty
+                if self.uno_draft is not None
+                and self.uno_draft.writes_every_row(self, num_tokens)
+                else torch.zeros
+            )
+            core_attn_out = alloc(
                 (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
                 dtype=hidden_states.dtype,
                 device=hidden_states.device,
@@ -1465,7 +1503,29 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
         # 2. Recurrent attention
 
         # 2.1: Process the multi-query part
-        if spec_sequence_masks is not None:
+        if (
+            spec_sequence_masks is not None
+            and self.uno_verify is not None
+            and self.uno_verify.ready()
+        ):
+            # Uno: the spec rows of a mixed prefill + spec batch, verified
+            # without per-token state writes.
+            core_attn_out_spec, last_recurrent_state = self.uno_verify.gdn_verify_mixed(
+                self,
+                q=query_spec,
+                k=key_spec,
+                v=value_spec,
+                a=a_spec,
+                b=b_spec,
+                initial_state=ssm_state,
+                cu_seqlens=spec_query_start_loc[  # type: ignore[index]
+                    : attn_metadata.num_spec_decodes
+                    + 1  # type: ignore[attr-defined]
+                ],
+                ssm_state_indices=spec_state_indices_tensor,
+                num_accepted_tokens=num_accepted_tokens,
+            )
+        elif spec_sequence_masks is not None:
             core_attn_out_spec, last_recurrent_state = (
                 fused_sigmoid_gating_delta_rule_update(
                     A_log=self.A_log,
@@ -1717,6 +1777,17 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
         core_attn_out: torch.Tensor,
         attn_metadata: GDNAttentionMetadata,
     ) -> None:
+        # Uno target: the state-free verify, with or without sibling leaves.
+        if self.uno_verify is not None and self.uno_verify.gdn_verify(
+            self, mixed_qkv, b, a, output_gate, core_attn_out, attn_metadata
+        ):
+            return
+        # Uno draft: its own convolution (adding a pending LoRA delta, or a merged
+        # draft's LoRA-free kernel).
+        if self.uno_draft is not None and self.uno_draft.draft_conv(
+            self, mixed_qkv, b, a, output_gate, core_attn_out, attn_metadata
+        ):
+            return
         state_indices = attn_metadata.spec_state_indices_tensor
         cu_seqlens = attn_metadata.spec_query_start_loc
         num_accepted_tokens = attn_metadata.num_accepted_tokens
@@ -1764,6 +1835,20 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
         core_attn_out: torch.Tensor,
         attn_metadata: GDNAttentionMetadata,
     ) -> None:
+        # Uno: only the draft may get here (the target's steps write no state).
+        if self.uno_verify is not None:
+            self.uno_verify.check_draft_only()
+        # Uno draft: the draft-only kernel.
+        if self.uno_draft is not None and self.uno_draft.post_conv(
+            self, mixed_qkv, b, a, output_gate, core_attn_out, attn_metadata
+        ):
+            return
+        # Other methods with the state-free verify on: the target's step writes
+        # no per-token state.
+        if self.state_free_verify is not None and self.state_free_verify.verify(
+            self, mixed_qkv, b, a, output_gate, core_attn_out, attn_metadata
+        ):
+            return
         state_indices = attn_metadata.spec_state_indices_tensor
         cu_seqlens = attn_metadata.spec_query_start_loc
         num_accepted_tokens = attn_metadata.num_accepted_tokens
@@ -1835,7 +1920,7 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
             and self.num_v_heads % self.num_k_heads == 0
             and self.num_v_heads // self.num_k_heads in (1, 2, 3, 4, 8)
             and state_indices is not None
-            and state_indices.size(1) <= MAX_FUSED_GDN_MTP_TOKENS
+            and state_indices.size(1) <= self.max_fused_mtp_tokens
             and hasattr(torch.ops._C, "fused_gdn_decode_post_conv_mtp")
         )
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the Uno speculator.
 import torch
 
 from vllm.config import VllmConfig
@@ -32,6 +33,10 @@ def init_speculator(vllm_config: VllmConfig, device: torch.device):
         )
 
         return DSparkSpeculator(vllm_config, device)
+    elif speculative_config.method == "uno":
+        from vllm.v1.worker.gpu.spec_decode.uno.speculator import UnoSpeculator
+
+        return UnoSpeculator(vllm_config, device)
     elif speculative_config.use_gemma4_mtp():
         from vllm.v1.worker.gpu.spec_decode.gemma4.speculator import (
             Gemma4Speculator,

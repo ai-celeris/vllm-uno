@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the Uno speculator's tree verify hook.
 """Attention layer with FlashAttention."""
 
 import copy
@@ -1051,6 +1052,9 @@ class FlashAttentionMetadataBuilder(AttentionMetadataBuilder[FlashAttentionMetad
 class FlashAttentionImpl(AttentionImpl):
     can_return_lse_for_decode: bool = True
     supports_dcp: bool = True
+    # The Uno speculator's tree verify (spec_decode/uno/tree_verify.py), set on
+    # the target's attention layers when the speculative method is "uno".
+    uno_verify = None
 
     def __init__(
         self,
@@ -1190,6 +1194,13 @@ class FlashAttentionImpl(AttentionImpl):
               {q,k,v}_descale to be (num_sequences, num_kv_heads).
               We use torch's .expand() to avoid duplicating values
         """
+        if self.uno_verify is not None:
+            # Uno: a verify round with sibling leaves attends its own way.
+            tree_output = self.uno_verify.attention(
+                self, layer, query, key, value, kv_cache, attn_metadata, output
+            )
+            if tree_output is not None:
+                return tree_output
         assert self.vllm_flash_attn_version is not None, (
             "FlashAttention version not detected."
         )

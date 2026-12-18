@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the uno speculative method and its settings.
 
 import copy
 import functools
@@ -66,6 +67,7 @@ MTPModelTypes = Literal[
 NgramGPUTypes = Literal["ngram_gpu"]
 DFlashModelTypes = Literal["dflash"]
 DSparkModelTypes = Literal["dspark"]
+UnoModelTypes = Literal["uno"]
 EagleModelTypes = Literal[
     "eagle", "eagle3", "extract_hidden_states", MTPModelTypes, DFlashModelTypes
 ]
@@ -79,6 +81,7 @@ SpeculativeMethod = Literal[
     EagleModelTypes,
     NgramGPUTypes,
     DSparkModelTypes,
+    UnoModelTypes,
 ]
 RejectionSampleMethod = Literal["standard", "synthetic", "block"]
 DraftSampleMethod = Literal["greedy", "probabilistic"]
@@ -482,6 +485,12 @@ class SpeculativeConfig:
     Each entry is ``(range_start, range_end, num_speculative_tokens)`` with an
     inclusive batch-size range.
     """
+
+    uno: dict[str, Any] | None = None
+    """Method uno: settings of the Uno speculator that override those of its
+    checkpoint's uno_config.json, e.g. ``{"spec_table": "..."}`` (see
+    vllm/v1/worker/gpu/spec_decode/uno/settings.py). EngineArgs replaces it
+    with the resolved settings and checkpoint, which the engine reads."""
 
     # params generated in the post-init stage
     draft_model_config: SkipValidation[ModelConfig] = None  # type: ignore
@@ -1219,6 +1228,23 @@ class SpeculativeConfig:
             self.prompt_lookup_min = 0
             self.draft_model_config = self.target_model_config
             self.draft_parallel_config = self.target_parallel_config
+        elif self.method == "uno":
+            # Uno drafts with the target model itself plus a row-gated LoRA, so
+            # the draft checkpoint holds no model: `model` is the Uno checkpoint
+            # (a repository or folder with uno_config.json, or an adapter file),
+            # and the target's config doubles as the draft config.
+            if self.model is None or self.num_speculative_tokens is None:
+                raise ValueError(
+                    "method='uno' requires `model` (the Uno checkpoint) and "
+                    "`num_speculative_tokens` (the draft block size; EngineArgs "
+                    "takes it from the speculation table when it is not given)."
+                )
+            if self.num_speculative_tokens < 2:
+                raise ValueError("method='uno' requires num_speculative_tokens >= 2.")
+            self.prompt_lookup_max = 0
+            self.prompt_lookup_min = 0
+            self.draft_model_config = self.target_model_config
+            self.draft_parallel_config = self.target_parallel_config
         elif self.method == "extract_hidden_states":
             from vllm.transformers_utils.configs.extract_hidden_states import (
                 ExtractHiddenStatesConfig,
@@ -1870,6 +1896,11 @@ class SpeculativeConfig:
         ==================== ============= ======== ================
         """
         num_draft_tokens = self.num_speculative_tokens
+
+        if self.method == "uno":
+            # The draft block is the seed row plus K - 1 noise rows; the seed
+            # reuses the request's existing query slot.
+            return num_draft_tokens - 1
 
         if self.use_dflash():
             # DFlash uses one bonus query followed by K mask queries.

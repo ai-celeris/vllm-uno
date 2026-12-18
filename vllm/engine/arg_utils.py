@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the Uno settings and speculation table.
 
 import argparse
 import copy
@@ -1951,6 +1952,14 @@ class EngineArgs:
         self.speculative_config = {
             k.replace("-", "_"): v for k, v in self.speculative_config.items()
         }
+        if self.speculative_config.get("method") == "uno":
+            # Uno: find the draft checkpoint and resolve its settings (uno_config.json,
+            # the "uno" entry, VLLM_UNO_* variables) once, here; the speculation table
+            # becomes num_speculative_tokens_per_batch_size (the drafts per request by
+            # the number of running requests).
+            from vllm.v1.worker.gpu.spec_decode.uno import settings
+
+            settings.prepare(self.speculative_config)
 
         # Note(Shangming): These parameters are not obtained from the cli arg
         # '--speculative-config' and must be passed in when creating the engine

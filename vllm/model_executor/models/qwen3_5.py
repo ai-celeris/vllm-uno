@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add the Uno speculator's tree verify hook.
 
 # Copyright 2025 The vLLM team.
 # Copyright 2025 The Qwen Team.
@@ -298,6 +299,10 @@ class Qwen3_5ForCausalLMBase(
     SupportsMRoPE,
     SupportsPP,
 ):
+    # The Uno speculator's tree verify (spec_decode/uno/tree_verify.py), set on
+    # the target model when the speculative method is "uno".
+    uno_verify = None
+
     packed_modules_mapping = {
         "qkv_proj": [
             "q_proj",
@@ -378,6 +383,18 @@ class Qwen3_5ForCausalLMBase(
         inputs_embeds: torch.Tensor | None = None,
         **kwargs: object,
     ):
+        if self.uno_verify is not None:
+            # Uno: a verify round with sibling leaves widens the batch first.
+            hidden_states = self.uno_verify.verify_forward(
+                self,
+                input_ids,
+                positions,
+                intermediate_tensors,
+                inputs_embeds,
+                **kwargs,
+            )
+            if hidden_states is not None:
+                return hidden_states
         hidden_states = self.model(
             input_ids, positions, intermediate_tensors, inputs_embeds
         )
@@ -472,6 +489,9 @@ class Qwen3_5MoeForCausalLM(Qwen3_5ForCausalLMBase, QwenNextMixtureOfExperts):
 )
 class Qwen3_5ForConditionalGeneration(Qwen3VLForConditionalGeneration, IsHybrid):
     supports_multimodal_pruning = True
+    # The Uno speculator's tree verify (spec_decode/uno/tree_verify.py), set on
+    # the target model when the speculative method is "uno".
+    uno_verify = None
 
     hf_to_vllm_mapper = (
         Qwen3VLForConditionalGeneration.hf_to_vllm_mapper
@@ -584,6 +604,18 @@ class Qwen3_5ForConditionalGeneration(Qwen3VLForConditionalGeneration, IsHybrid)
                 - video_grid_thw: Tensor `(n_videos, 3)` of video 3D grid in
                     LLM. `None` if no videos are passed.
         """
+        if self.uno_verify is not None:
+            # Uno: a verify round with sibling leaves widens the batch first.
+            hidden_states = self.uno_verify.verify_forward(
+                self,
+                input_ids,
+                positions,
+                intermediate_tensors,
+                inputs_embeds,
+                **kwargs,
+            )
+            if hidden_states is not None:
+                return hidden_states
 
         if intermediate_tensors is not None:
             inputs_embeds = None

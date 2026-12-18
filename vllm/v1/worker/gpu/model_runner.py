@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Modified by Celeris in 2026 to add Uno verify hooks and the speculation table.
 """
 NOTE: Coding style guide for this file:
 This model runner is shared by all models: text and multimodal, generative
@@ -19,6 +20,7 @@ instead of embedding feature-specific logic directly.
 
 import functools
 import gc
+import os
 import time
 from contextlib import AbstractContextManager
 from copy import deepcopy
@@ -272,6 +274,10 @@ class GPUModelRunner(LoRAModelRunnerMixin):
 
         # Speculative decoding.
         self.speculator = None
+        # A speculator's hooks into input preparation, FULL-graph replay and
+        # sampling (the Uno tree verify, spec_decode/uno/tree_verify.py, or the
+        # state-free verify of the other methods, state_free_verify.py).
+        self.verify_hooks = None
         self.use_aux_hidden_state_outputs = False
         self.num_speculative_steps = vllm_config.num_speculative_tokens
         if self.speculative_config is not None:
@@ -419,6 +425,7 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             if isinstance(self.speculator, DraftModelSpeculator):
                 with use_workspace_lane(self._draft_workspace_lane):
                     self.speculator.load_model(self.model)
+                    self.verify_hooks = getattr(self.speculator, "verify_hooks", None)
                     eplb_models_added = self.eplb.maybe_register_speculator(
                         self.speculator, self.speculative_config, load_dummy_weights
                     )
@@ -532,6 +539,17 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
 
         get_offloader().post_init()
+
+        if self.speculative_config is not None and os.environ.get(
+            "VLLM_UNO_STATE_FREE_VERIFY", "0"
+        ) not in ("", "0"):
+            # The state-free verify, an option of the methods other than Uno
+            # (off by default): it hooks the target's GDN layers and sampling.
+            from vllm.v1.worker.gpu.spec_decode.uno import state_free_verify
+
+            hooks = state_free_verify.attach(self)
+            if hooks is not None:
+                self.verify_hooks = hooks
 
     def get_model(self) -> nn.Module:
         return self.model
@@ -1273,6 +1291,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         batch_req_state: "BatchReqState",
         batch_desc: BatchExecutionDescriptor,
     ) -> InputBatch:
+        if self.verify_hooks is not None:
+            self.verify_hooks.begin_step()
         num_tokens = batch_req_state.num_tokens
         num_tokens_after_padding = max(num_tokens, batch_desc.num_tokens)
         assert num_tokens > 0
@@ -1467,6 +1487,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             input_batch,
             batch_desc,
         )
+        if self.verify_hooks is not None:
+            self.verify_hooks.prepare_round(input_batch)
         return input_batch
 
     def prepare_attn(
@@ -1515,6 +1537,12 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         input_batch: InputBatch,
         grammar_output: GrammarOutput | None,
     ) -> tuple[SamplerOutput, torch.Tensor, torch.Tensor]:
+        if self.verify_hooks is not None:
+            tree_output = self.verify_hooks.sample_tree_round(
+                self, hidden_states, input_batch, grammar_output
+            )
+            if tree_output is not None:
+                return tree_output
         shard_metadata = None
         global_input_batch = input_batch
         if self.batch_sharder is not None:
@@ -1585,6 +1613,10 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
 
         assert sampler_output is not None
+        if self.verify_hooks is not None:
+            self.verify_hooks.commit_states(
+                global_input_batch, sampler_output.num_sampled
+            )
         return sampler_output, sampler_output.num_sampled, sampler_output.num_rejected
 
     def postprocess_sampled(
@@ -1638,6 +1670,13 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         context_len: int = 0,
         valid_dummy_state_slots: bool = False,
     ) -> ModelRunnerOutput | IntermediateTensors | None:
+        if (
+            self.verify_hooks is not None
+            and not dummy_run
+            and scheduler_output.total_num_scheduled_tokens > 0
+        ):
+            # Uno: this step's verify shape and the next draft's (speculation table)
+            self.verify_hooks.begin_execute(scheduler_output)
         if not dummy_run:
             # Update the request states.
             self.update_pp_decode_requests()
@@ -1907,6 +1946,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                 **connector_kwargs, attn_metadata=attn_metadata
             )
             model_output = self.cudagraph_manager.run_fullgraph(batch_desc)
+            if self.verify_hooks is not None:
+                self.verify_hooks.after_graph_replay(batch_desc)
         else:
             # For piecewise and eager mode, just call model().
             batch_descriptor = BatchDescriptor(
