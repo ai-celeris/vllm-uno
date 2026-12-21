@@ -2,7 +2,7 @@
 # vLLM with the Uno speculator
 
 This repository is vLLM v0.30.0 with the Uno speculator of the paper
-"Making Self-Drafting Fast on a Hybrid Model: A Study of Uno on Qwen3.8-27B" (`<arXiv link>`).
+"Making Self-Drafting Fast on a Hybrid Model: A Study of Uno on Qwen3.8-27B" (arXiv link to follow).
 It serves the paper's systems on one H200 and reproduces its Table 2.
 
 Uno is a self-drafting speculator for Qwen3.8-27B, a hybrid model with Gated DeltaNet (GDN) and attention layers.

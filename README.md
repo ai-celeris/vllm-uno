@@ -4,7 +4,7 @@
 ## About this fork
 
 This repository is vLLM v0.30.0 with the Uno speculator of the paper "Making Self-Drafting Fast on a Hybrid
-Model: A Study of Uno on Qwen3.8-27B" (`<arXiv link>`).
+Model: A Study of Uno on Qwen3.8-27B" (arXiv link to follow).
 See [UNO.md](UNO.md) for what it adds, how to install it, how to serve the Uno drafters and how to reproduce
 the paper's results.
 The rest of this file is vLLM's own README.
